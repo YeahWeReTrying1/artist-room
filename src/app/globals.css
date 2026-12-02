@@ -2187,10 +2187,17 @@ body:has(.artistProjectOverlay) {
   gap: 5px;
   padding: 10px 6px;
   border-radius: 20px;
-  background: rgba(88, 88, 88, .58);
-  color: #fff;
+  background: rgba(34, 34, 34, .26);
+  color: rgba(255, 255, 255, .9);
   font: 14px/1 Arial, sans-serif;
   cursor: default;
+  transition: opacity .2s ease, translate .25s ease;
+}
+
+.artistProjectZoom.isHidden:not(:has(:focus-visible)) {
+  opacity: 0;
+  translate: 12px 0;
+  pointer-events: none;
 }
 
 .artistProjectZoom input {
@@ -2227,9 +2234,13 @@ body:has(.artistProjectOverlay) {
     transform: translateX(-50%);
     flex-direction: row;
     padding: 6px 10px;
-    background: rgba(65, 65, 65, .48);
+    background: rgba(34, 34, 34, .26);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
+  }
+
+  .artistProjectZoom.isHidden:not(:has(:focus-visible)) {
+    translate: 0 16px;
   }
 
   .artistProjectZoom input {
@@ -2238,4 +2249,8 @@ body:has(.artistProjectOverlay) {
     width: 92px;
     height: 24px;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artistProjectZoom { transition: none; }
 }

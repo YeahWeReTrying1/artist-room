@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type UIEvent } from "react";
 import { useArtistLanguage } from "@/components/ArtistLanguage";
 import { artistText } from "@/lib/artistTranslations";
 import { scrollFrames } from "@/lib/scrollFrames";
@@ -20,12 +20,25 @@ type Props = {
   onClose: () => void;
 };
 
+const MAX_ZOOM = 100;
+
 export function ArtistProjectOverlay({ project, onClose }: Props) {
   const gallery = getProjectGallery(project);
   const { language } = useArtistLanguage();
   const english = language === "en";
   const title = artistText(project.title, language);
-  const [zoom, setZoom] = useState(85);
+  const [zoom, setZoom] = useState(MAX_ZOOM);
+  const [zoomHidden, setZoomHidden] = useState(false);
+  const lastScrollTop = useRef(0);
+
+  function updateZoomVisibility(event: UIEvent<HTMLDivElement>) {
+    const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
+    const top = Math.max(0, Math.min(scrollTop, scrollHeight - clientHeight));
+    const delta = top - lastScrollTop.current;
+    if (top > 4 && Math.abs(delta) < 10) return;
+    lastScrollTop.current = top;
+    setZoomHidden(top > 4 && delta > 0);
+  }
 
   useEffect(() => {
     if (gallery[1]) warmMedia(gallery[1].src);
@@ -81,12 +94,12 @@ export function ArtistProjectOverlay({ project, onClose }: Props) {
       >
         <span className="artistProjectCloseIcon" aria-hidden="true" style={{ maskImage: `url("${publicUrl("/cross.svg")}")`, WebkitMaskImage: `url("${publicUrl("/cross.svg")}")` }} />
       </button>
-      <label className="artistProjectZoom" onClick={event => event.stopPropagation()}>
+      <label className={`artistProjectZoom${zoomHidden ? " isHidden" : ""}`} onClick={event => event.stopPropagation()}>
         <span aria-hidden="true">−</span>
         <input
           type="range"
           min={25}
-          max={100}
+          max={MAX_ZOOM}
           value={zoom}
           aria-label={english ? "Artwork size" : "Размер работ"}
           aria-valuetext={`${zoom}%`}
@@ -94,7 +107,7 @@ export function ArtistProjectOverlay({ project, onClose }: Props) {
         />
         <span aria-hidden="true">+</span>
       </label>
-      <div className="artistProjectScroll">
+      <div className="artistProjectScroll" onScroll={updateZoomVisibility}>
         <header className="artistProjectHeader">
           {title ? <h1 className="artistProjectTitle handCaption">{title}</h1> : null}
           {project.description?.trim() ? (
